@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat App Setup Guide</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; line-height: 1.6; color: #333; max-width: 900px; margin: 0 auto; padding: 20px; background: #f4f7f6; }
+        h1 { color: #2c3e50; border-bottom: 2px solid #3498db; padding-bottom: 10px; }
+        h2 { color: #2980b9; margin-top: 30px; }
+        .step-box { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        code, pre { background: #272822; color: #f8f8f2; padding: 15px; border-radius: 5px; display: block; overflow-x: auto; font-family: 'Consolas', monospace; }
+        .badge { background: #e67e22; color: white; padding: 3px 8px; border-radius: 4px; font-size: 0.8em; vertical-align: middle; }
+        .important { border-left: 5px solid #e74c3c; padding-left: 15px; background: #fff5f5; }
+    </style>
+</head>
+<body>
+
+    <h1>Project: Free Real-Time Chat & Video</h1>
+    <p>Follow these steps to deploy your own private chat system to <strong>Render</strong> for free.</p>
+
+    <div class="step-box">
+        <h2>Step 1: Folder Structure</h2>
+        <p>Create a folder on your computer named <code>my-chat-app</code>. Inside it, create a folder named <code>public</code>.</p>
+    </div>
+
+    <div class="step-box">
+        <h2>Step 2: Create package.json <span class="badge">Root Folder</span></h2>
+        <p>This tells Render what to install.</p>
+        <pre>
+{
+  "name": "render-chat-video",
+  "version": "1.0.0",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "socket.io": "^4.7.2"
+  }
+}
+        </pre>
+    </div>
+
+    <div class="step-box">
+        <h2>Step 3: Create server.js <span class="badge">Root Folder</span></h2>
+        <p>The backend logic that handles real-time messages.</p>
+        <pre>
+const express = require('express');
+const http = require('http');
+const { Server } = require('socket.io');
+const path = require('path');
+
+const app = express();
+const server = http.createServer(app);
+const io = new Server(server);
+
+app.use(express.static(path.join(__dirname, 'public')));
+
+io.on('connection', (socket) => {
+    socket.on('chat message', (data) => {
+        io.emit('chat message', data);
+    });
+});
+
+const PORT = process.env.PORT || 3000;
+server.listen(PORT, () => {
+    console.log('Server running...');
+});
+        </pre>
+    </div>
+
+    <div class="step-box">
+        <h2>Step 4: Create index.html <span class="badge">Inside /public Folder</span></h2>
+        <p>The user interface with the video call button.</p>
+        <pre>
+&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;
+    &lt;title&gt;My Chat App&lt;/title&gt;
+    &lt;style&gt;
+        body { font-family: sans-serif; display: flex; flex-direction: column; height: 100vh; margin: 0; }
+        #messages { flex: 1; overflow-y: auto; padding: 20px; list-style: none; }
+        #messages li { background: #ddd; margin: 5px; padding: 10px; border-radius: 5px; width: fit-content; }
+        #form { display: flex; padding: 10px; border-top: 1px solid #ccc; }
+        input { flex: 1; padding: 10px; }
+        .video-btn { background: green; color: white; padding: 10px; text-decoration: none; }
+    &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;div style="padding:10px; background:#222; color:white; display:flex; justify-content:space-between;"&gt;
+        &lt;span&gt;Chat Room&lt;/span&gt;
+        &lt;a href="https://meet.jit.si/MyPrivateRoom123" target="_blank" class="video-btn"&gt;🎥 Start Video&lt;/a&gt;
+    &lt;/div&gt;
+    &lt;ul id="messages"&gt;&lt;/ul&gt;
+    &lt;form id="form"&gt;
+        &lt;input id="input" autocomplete="off" /&gt;&lt;button&gt;Send&lt;/button&gt;
+    &lt;/form&gt;
+    &lt;script src="/socket.io/socket.io.js"&gt;&lt;/script&gt;
+    &lt;script&gt;
+        var socket = io();
+        var form = document.getElementById('form');
+        var input = document.getElementById('input');
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            if (input.value) { socket.emit('chat message', {text: input.value}); input.value = ''; }
+        });
+        socket.on('chat message', function(data) {
+            var item = document.createElement('li');
+            item.textContent = data.text;
+            document.getElementById('messages').appendChild(item);
+        });
+    &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+        </pre>
+    </div>
+
+    <div class="step-box important">
+        <h2>Step 5: Deployment</h2>
+        <ol>
+            <li>Upload these files to a <strong>GitHub</strong> repository.</li>
+            <li>Go to <strong>Render.com</strong> and create a new <strong>Web Service</strong>.</li>
+            <li>Connect your GitHub repo.</li>
+            <li>Use <code>npm install</code> as the Build Command and <code>npm start</code> as the Start Command.</li>
+        </ol>
+    </div>
+
+</body>
+</html>
